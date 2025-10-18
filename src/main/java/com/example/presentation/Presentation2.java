@@ -1,34 +1,22 @@
 package com.example.presentation;
 
-import com.example.dao.IDao;
 import com.example.metier.IMetier;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
 
-import java.io.File;
-import java.lang.reflect.Method;
-import java.util.Scanner;
-
+@Configuration  // Indique que cette classe contient des configurations Spring
+@ComponentScan(basePackages = {"com.example.dao", "com.example.metier"})  // Indique à Spring de scanner ces packages pour trouver des beans
 public class Presentation2 {
-    public static void main(String[] args) throws Exception {
-        // Lecture du nom de la classe DAO depuis le fichier de configuration
-        Scanner scanner = new Scanner(new File("config.txt"));
-        String daoClassName = scanner.nextLine();
+    public static void main(String[] args) {
+        // Création du contexte Spring basé sur les annotations
+        ApplicationContext context = new AnnotationConfigApplicationContext(Presentation2.class);
 
-        // Utilisation de la réflexion pour charger la classe DAO et créer une instance
-        Class<?> cDao = Class.forName(daoClassName);
-        IDao dao = (IDao) cDao.getDeclaredConstructor().newInstance();
+        // Récupération du bean IMetier depuis le conteneur Spring
+        IMetier metier = context.getBean(IMetier.class);
 
-        // Lecture du nom de la classe Métier depuis le fichier de configuration
-        String metierClassName = scanner.nextLine();
-        Class<?> cMetier = Class.forName(metierClassName);
-        IMetier metier = (IMetier) cMetier.getDeclaredConstructor().newInstance();
-
-        // Injection de la DAO dans le Métier à l'aide de la réflexion
-        Method setDaoMethod = cMetier.getMethod("setDao", IDao.class);
-        setDaoMethod.invoke(metier, dao);
-
-        // Invocation d'une méthode sur l'instance de Métier et affichage du résultat
-        System.out.println("Résultats = " + metier.calcul());
-
-        scanner.close();
+        // Exécution de la méthode calcul() et affichage du résultat
+        System.out.println("Résultat = " + metier.calcul());
     }
 }
